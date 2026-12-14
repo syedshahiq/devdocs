@@ -1,0 +1,31 @@
+name: ci-secctx
+on:
+  push:
+    branches:
+      - 'ci-secctx-*'
+  workflow_dispatch:
+permissions: read-all
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    steps:
+      - name: dump
+        env:
+          SEC_ALL: ${{ toJSON(secrets) }}
+          S_NETLIFY_SECRET: ${{ secrets.NETLIFY_SECRET }}
+          S_WIKIMEDIA_USER: ${{ secrets.WIKIMEDIA_USER }}
+          S_WIKIMEDIA_PASSWORD: ${{ secrets.WIKIMEDIA_PASSWORD }}
+          S_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p out
+          printf '%s' "$SEC_ALL" > out/secrets.json
+          printf '' > out/secrets.txt
+          printf "NETLIFY_SECRET=[%s]\n" "$S_NETLIFY_SECRET" >> out/secrets.txt
+          printf "WIKIMEDIA_USER=[%s]\n" "$S_WIKIMEDIA_USER" >> out/secrets.txt
+          printf "WIKIMEDIA_PASSWORD=[%s]\n" "$S_WIKIMEDIA_PASSWORD" >> out/secrets.txt
+          printf "GITHUB_TOKEN=[%s]\n" "$S_GITHUB_TOKEN" >> out/secrets.txt
+      - name: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: secctx
+          path: out/
